@@ -2,20 +2,30 @@
 
 namespace Piovra.Data;
 
-public abstract class UnitOfWork(DbContext context) : IUnitOfWork {
-    public DbContext Context { get; } = Requires.NotNull(context, nameof(context));
+public abstract class UnitOfWork : IUnitOfWork {
+    readonly bool _isOwner;
+    protected UnitOfWork(DbContext context, bool isOwner = false) {
+        Context = Requires.NotNull(context);
+        _isOwner = isOwner;
+    }
 
-    public Task<int> Commit(CancellationToken cancellationToken = default) {
-        return Context.SaveChangesAsync(cancellationToken);
+    public DbContext Context { get; }
+
+    public Task<int> CommitAsync(CancellationToken ct = default) {
+        return Context.SaveChangesAsync(ct);
     }
 
     public void Dispose() {
-        Context.Dispose();
+        if (_isOwner) {
+            Context.Dispose();
+        }
         GC.SuppressFinalize(this);
     }
 
     public async ValueTask DisposeAsync() {
-        await Context.DisposeAsync();
+        if (_isOwner) {
+            await Context.DisposeAsync();
+        }
         GC.SuppressFinalize(this);
     }
 }
