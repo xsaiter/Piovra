@@ -17,6 +17,7 @@
     <ProjectReference Include="..\..\Piovra.EfCoreExtensions\Piovra.EfCoreExtensions.csproj" />
     <ProjectReference Include="..\..\Piovra.Lia\Piovra.Lia.csproj" />
     <ProjectReference Include="..\..\Piovra.Json\Piovra.Json.csproj" />
+    <ProjectReference Include="..\..\Piovra.Nn\Piovra.Nn.csproj" />
   </ItemGroup>
 
 </Project>

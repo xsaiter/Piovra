@@ -2,6 +2,9 @@ namespace Piovra.Lia;
 
 class JacobiMethod : LinearSystemSolver {
     public override Vector Solve(Matrix a, Vector b) {
+        Requires.NotNull(a);
+        Requires.NotNull(b);
+
         var n = b.N;
         var r = Vector.Create(n, 1.0);
         var c = new Vector(n);

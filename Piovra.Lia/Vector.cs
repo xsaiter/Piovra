@@ -1,7 +1,12 @@
 ﻿namespace Piovra.Lia;
 
-public class Vector(double[] a) {
-    readonly double[] _a = a;
+public class Vector {
+    readonly double[] _a;
+
+    public Vector(double[] a) {
+        Requires.NotNull(a);
+        _a = a;
+    }
 
     public Vector(int length) : this(new double[length]) { }
 
@@ -40,16 +45,56 @@ public class Vector(double[] a) {
     public static Vector operator *(Vector a, double v) => a.Copy().Transform(x => x * v);
     public static Vector operator /(Vector a, double v) => a.Copy().Transform(x => x / v);
 
-    public void AssertSameLengths(Vector other) {
-        if (N != other.N) {
-            throw new ArgumentException("Lengths not equal");
-        }
+    public static Vector operator *(double v, Vector a) => a * v;
+
+    public static Vector operator +(Vector a, Vector b) {
+        a.EnsureSameLengths(b);
+        var result = new Vector(a.N);
+        for (int i = 0; i < a.N; ++i)
+            result[i] = a[i] + b[i];
+        return result;
+    }
+
+    public static Vector operator -(Vector a, Vector b) {
+        a.EnsureSameLengths(b);
+        var result = new Vector(a.N);
+        for (int i = 0; i < a.N; ++i)
+            result[i] = a[i] - b[i];
+        return result;
+    }
+
+
+    public void EnsureSameLengths(Vector other) {
+        Requires.NotNull(other);
+        Requires.True(N == other.N, $"Vector lengths must be equal ({N} != {other.N}).");
     }
 
     public Vector Copy() => new(CopyArray());
+
     double[] CopyArray() {
         var result = _a.Clone() as double[];
         Requires.NotNull(result);
+        return result;
+    }
+
+    public double NormL2Squared() => DotProduct(this);
+    public double NormL2() => Math.Sqrt(NormL2Squared());
+
+    public double DotProduct(Vector b) {
+        Requires.True(N == b.N);
+        var result = 0.0;
+        for (int i = 0; i < N; ++i) {
+            result += this[i] * b[i];
+        }
+        return result;
+    }
+
+    public Vector HadamardProduct(Vector b) {
+        EnsureSameLengths(b);
+        var result = new Vector(N);
+        for (int i = 0; i < N; ++i) {
+            result[i] = this[i] * b[i];
+        }
         return result;
     }
 }

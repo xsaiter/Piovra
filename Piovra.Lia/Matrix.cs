@@ -1,14 +1,19 @@
 ﻿namespace Piovra.Lia;
 
-public class Matrix(double[,] a) {
-    readonly double[,] _a = a;
+public class Matrix {
+    readonly double[,] _a;
+
+    public Matrix(double[,] a) {
+        Requires.NotNull(a);
+        _a = a;
+    }
 
     public Matrix(int m, int n) : this(new double[m, n]) { }
 
     public static Matrix Square(int n) => new(n, n);
 
-    public int M { get; } = a.Rows();
-    public int N { get; } = a.Cols();
+    public int M => _a.Rows();
+    public int N => _a.Cols();
 
     public double this[int i, int j] {
         get => _a[i, j];
@@ -16,6 +21,10 @@ public class Matrix(double[,] a) {
     }
 
     public static Matrix operator *(Matrix a, Matrix b) {
+        Requires.NotNull(a);
+        Requires.NotNull(b);
+        Requires.True(a.N == b.M);
+
         var c = new Matrix(a.M, b.N);
         for (var i = 0; i < a.M; ++i) {
             for (var j = 0; j < b.N; ++j) {
@@ -45,6 +54,24 @@ public class Matrix(double[,] a) {
     public static Matrix operator *(Matrix a, double v) => a.Copy().Transform(x => x * v);
     public static Matrix operator /(Matrix a, double v) => a.Copy().Transform(x => x / v);
 
+    public static Matrix operator +(Matrix a, Matrix b) {
+        Requires.True(a.M == b.M && a.N == b.N);
+        var c = new Matrix(a.M, a.N);
+        for (var i = 0; i < a.M; ++i)
+            for (var j = 0; j < a.N; ++j)
+                c[i, j] = a[i, j] + b[i, j];
+        return c;
+    }
+
+    public static Matrix operator -(Matrix a, Matrix b) {
+        Requires.True(a.M == b.M && a.N == b.N);
+        var c = new Matrix(a.M, a.N);
+        for (var i = 0; i < a.M; ++i)
+            for (var j = 0; j < a.N; ++j)
+                c[i, j] = a[i, j] - b[i, j];
+        return c;
+    }
+
     public static bool Eq(double[,] a, double[,] b) {
         var ra = a.Rows();
         var ca = a.Cols();
@@ -55,7 +82,7 @@ public class Matrix(double[,] a) {
         }
         for (var i = 0; i < ra; ++i) {
             for (var j = 0; j < ca; ++j) {
-                if (a[i, j].Eq(b[i, j])) {
+                if (!a[i, j].Eq(b[i, j])) {
                     return false;
                 }
             }
@@ -64,6 +91,7 @@ public class Matrix(double[,] a) {
     }
 
     public Matrix Copy() => new(CopyArray());
+
     double[,] CopyArray() {
         var clone = _a.Clone() as double[,];
         Requires.NotNull(clone);

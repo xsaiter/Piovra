@@ -2,15 +2,15 @@
 
 public class SparseMatrix<T> where T : IComparable<T> {
     readonly Dictionary<(int, int), T> _m = [];
-    public SparseMatrix(int h, int w) {
-        Requires.True(h > 0, "Height must be positive");
-        Requires.True(w > 0, "Width must be positive");
+    public SparseMatrix(int n, int m) {
+        Requires.True(n > 0, "Height must be positive");
+        Requires.True(m > 0, "Width must be positive");
 
-        (H, W) = (h, w);
+        (N, M) = (n, m);
     }
 
-    public int H { get; }
-    public int W { get; }
+    public int N { get; }
+    public int M { get; }
 
     public T this[int i, int j] {
         get {
@@ -19,7 +19,7 @@ public class SparseMatrix<T> where T : IComparable<T> {
             if (_m.TryGetValue(key, out var value)) {
                 return value;
             }
-            throw new Exception($"no ({i} {j})");
+            throw new Exception($"No ({i} {j})");
         }
         set {
             ValidateIndices(i, j);
@@ -29,7 +29,7 @@ public class SparseMatrix<T> where T : IComparable<T> {
     }
 
     void ValidateIndices(int i, int j) {
-        Requires.True(i >= 0 && i < H, $"Index i({i}) out of range [0..{H - 1}]");
-        Requires.True(j >= 0 && j < W, $"Index j({j}) out of range [0..{W - 1}]");
+        Requires.True(i >= 0 && i < N, $"Index i({i}) out of range [0..{N - 1}]");
+        Requires.True(j >= 0 && j < M, $"Index j({j}) out of range [0..{M - 1}]");
     }
 }
