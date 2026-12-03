@@ -24,7 +24,7 @@ public class RBTree<K, V> where K : IComparable<K> {
             }
         }
 
-        return x is not null ? Result<V?>.Of(x.Value) : null;
+        return x != _nil ? Result<V?>.Of(x.Value) : null;
     }
 
     public void Add(K key, V value) {

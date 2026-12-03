@@ -15,7 +15,7 @@ public class RosenblattPerceptron {
 
     public void Fit(TrainingSet trainingSet) {
         _isInitialized = true;
-        _weights = Vector.Create(trainingSet.Features.N, 0);
+        _weights = Vector.Create(trainingSet.Features.M, 0);
     }
 
     public double Predict(Vector x) {

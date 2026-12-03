@@ -11,18 +11,16 @@ public class BinaryHeap<T> where T : IComparable<T> {
     }
 
     public bool NonIncreasing { get; }
+    public int Size { get; private set; }
+    public bool IsEmpty => Size == 0;
 
-    int Size { get; set; }
-
-    public bool IsEmpty() => Size == 0;
-
-    void AssertNonEmpty() {
-        if (IsEmpty()) {
-            throw new Exception("Heap empty");
-        }
+    void EnsureNonEmpty() {
+        Requires.True(!IsEmpty, "Heap is empty");
     }
 
     public void Add(T item) {
+        Requires.NotNull(item);
+
         if (Size + 1 == _a.Count) {
             _a.Extend(_a.Count, () => default!);
         }
@@ -31,12 +29,12 @@ public class BinaryHeap<T> where T : IComparable<T> {
     }
 
     public T Top() {
-        AssertNonEmpty();
+        EnsureNonEmpty();
         return _a[1];
     }
 
     public void Pop() {
-        AssertNonEmpty();
+        EnsureNonEmpty();
         Swap(1, Size--);
         Down(1);
         _a[Size + 1] = default!;

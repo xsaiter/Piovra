@@ -10,7 +10,9 @@ public class Trie {
     }
 
     public void AddWord(string word) {
-        if (word.Empty()) return;
+        if (word.Empty()) {
+            return;
+        }
         var node = Root;
         foreach (var c in word) {
             node = Walk(node, c);
@@ -42,6 +44,7 @@ public class Trie {
     }
 
     static Node Walk(Node node, char c) {
+        Requires.NotNull(node);
         if (node.HasChild(c)) {
             var found = node.GetChild(c);
             ++found.PrefixCount;
@@ -50,15 +53,19 @@ public class Trie {
         var child = new Node {
             PrefixCount = 1
         };
-        node.Children.Add(c, child);
+        node.AddChild(c, child);
         return child;
     }
 
     public class Node {
-        public Dictionary<char, Node> Children { get; } = new();
+        readonly Dictionary<char, Node> _children = [];
         public bool IsLeaf { get; set; }
         public int PrefixCount { get; set; }
-        public bool HasChild(char key) => Children.ContainsKey(key);
-        public Node GetChild(char key) => Children[key];
+        public bool HasChild(char key) => _children.ContainsKey(key);
+        public Node GetChild(char key) => _children[key];
+        public void AddChild(char c, Node child) {
+            Requires.NotNull(child);
+            _children.Add(c, child);
+        }
     }
 }

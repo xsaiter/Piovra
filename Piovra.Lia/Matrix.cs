@@ -8,12 +8,14 @@ public class Matrix {
         _a = a;
     }
 
-    public Matrix(int m, int n) : this(new double[m, n]) { }
+    public Matrix(int n, int m) : this(new double[n, m]) { }
 
     public static Matrix Square(int n) => new(n, n);
 
-    public int M => _a.Rows();
-    public int N => _a.Cols();
+    public bool IsSquare => N == M;
+
+    public int N => _a.Rows();
+    public int M => _a.Cols();
 
     public double this[int i, int j] {
         get => _a[i, j];
@@ -23,12 +25,12 @@ public class Matrix {
     public static Matrix operator *(Matrix a, Matrix b) {
         Requires.NotNull(a);
         Requires.NotNull(b);
-        Requires.True(a.N == b.M);
+        Requires.True(a.M == b.N);
 
-        var c = new Matrix(a.M, b.N);
-        for (var i = 0; i < a.M; ++i) {
-            for (var j = 0; j < b.N; ++j) {
-                for (var k = 0; k < a.N; ++k) {
+        var c = new Matrix(a.N, b.M);
+        for (var i = 0; i < a.N; ++i) {
+            for (var j = 0; j < b.M; ++j) {
+                for (var k = 0; k < a.M; ++k) {
                     c[i, j] += a[i, k] * b[k, j];
                 }
             }
@@ -39,8 +41,8 @@ public class Matrix {
     public Matrix Transform(Func<double, double> transform) => Transform(transform, _ => true);
 
     public Matrix Transform(Func<double, double> transform, Func<double, bool> canTransform) {
-        for (var i = 0; i < M; ++i) {
-            for (var j = 0; j < N; ++j) {
+        for (var i = 0; i < N; ++i) {
+            for (var j = 0; j < M; ++j) {
                 if (canTransform(_a[i, j])) {
                     _a[i, j] = transform(_a[i, j]);
                 }
@@ -55,33 +57,35 @@ public class Matrix {
     public static Matrix operator /(Matrix a, double v) => a.Copy().Transform(x => x / v);
 
     public static Matrix operator +(Matrix a, Matrix b) {
-        Requires.True(a.M == b.M && a.N == b.N);
-        var c = new Matrix(a.M, a.N);
-        for (var i = 0; i < a.M; ++i)
-            for (var j = 0; j < a.N; ++j)
+        Requires.True(a.N == b.N && a.M == b.M);
+        var c = new Matrix(a.N, a.M);
+        for (var i = 0; i < a.N; ++i) {
+            for (var j = 0; j < a.M; ++j) {
                 c[i, j] = a[i, j] + b[i, j];
+            }
+        }
         return c;
     }
 
     public static Matrix operator -(Matrix a, Matrix b) {
-        Requires.True(a.M == b.M && a.N == b.N);
-        var c = new Matrix(a.M, a.N);
-        for (var i = 0; i < a.M; ++i)
-            for (var j = 0; j < a.N; ++j)
+        Requires.True(a.N == b.N && a.M == b.M);
+        var c = new Matrix(a.N, a.M);
+        for (var i = 0; i < a.N; ++i) {
+            for (var j = 0; j < a.M; ++j) {
                 c[i, j] = a[i, j] - b[i, j];
+            }
+        }
         return c;
     }
 
     public static bool Eq(double[,] a, double[,] b) {
-        var ra = a.Rows();
-        var ca = a.Cols();
-        var rb = b.Rows();
-        var cb = b.Cols();
-        if (ra != rb || ca != cb) {
+        var na = a.Rows(); int ma = a.Cols();
+        var nb = b.Rows(); var mb = b.Cols();
+        if (na != nb || ma != mb) {
             return false;
         }
-        for (var i = 0; i < ra; ++i) {
-            for (var j = 0; j < ca; ++j) {
+        for (var i = 0; i < na; ++i) {
+            for (var j = 0; j < ma; ++j) {
                 if (!a[i, j].Eq(b[i, j])) {
                     return false;
                 }

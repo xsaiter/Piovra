@@ -1,7 +1,11 @@
 ﻿namespace Piovra.Ds;
 
-public class FenwickTree(int size) {
-    readonly int[] _a = new int[size + 1];
+public class FenwickTree {
+    readonly int[] _a;
+
+    public FenwickTree(int size) {
+        _a = new int[size + 1];
+    }
 
     public int Capacity => _a.Length;
 

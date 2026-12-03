@@ -14,17 +14,23 @@ public class BTree<K, V> where K : IComparable<K> {
     public Node Root { get; private set; }
     public int H { get; private set; }
 
-    public Entry? Search(K key) => SearchImpl(Root, key);
+    public Entry? Search(K key) => SearchCore(Root, key);
 
-    static Entry? SearchImpl(Node x, K key) {
+    static Entry? SearchCore(Node x, K key) {
+        Requires.NotNull(x);
+        Requires.NotNull(key);
+
         var pos = x.Entries.TakeWhile(_ => key.Ge(_.Key)).Count();
         if (pos < x.NEntries && x.Entries[pos].Key.Eq(key)) {
             return x.Entries[pos];
         }
-        return x.IsLeaf ? null : SearchImpl(x.Children[pos], key);
+        return x.IsLeaf ? null : SearchCore(x.Children[pos], key);
     }
 
     public void Add(K key, V value) {
+        Requires.NotNull(key);
+        Requires.NotNull(value);
+
         if (!Root.HasReachedMaxEntries) {
             InsertNonFull(Root, key, value);
         } else {
@@ -73,15 +79,20 @@ public class BTree<K, V> where K : IComparable<K> {
         }
     }
 
-    public class Node(int degree) {
-        public int Degree { get; } = degree;
-        public List<Node> Children { get; } = new List<Node>(degree);
-        public List<Entry> Entries { get; } = new List<Entry>(degree);
+    public class Node {
+        readonly int _degree;
+        public Node(int degree) {
+            _degree = degree;
+            Children = new(degree);
+            Entries = new(degree);
+        }
+        public List<Node> Children { get; }
+        public List<Entry> Entries { get; }
         public int NEntries => Entries.Count;
         public bool IsLeaf { get; set; }
 
-        public bool HasReachedMaxEntries => Entries.Count == 2 * Degree - 1;
-        public bool HasReachedMinEntries => Entries.Count == Degree - 1;
+        public bool HasReachedMaxEntries => Entries.Count == 2 * _degree - 1;
+        public bool HasReachedMinEntries => Entries.Count == _degree - 1;
     }
 
     public record Entry(K Key, V Value);

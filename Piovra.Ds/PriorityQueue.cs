@@ -12,7 +12,7 @@ public class PriorityQueue<T> where T : IComparable<T> {
 
     public bool IsMax => _heap.NonIncreasing;
 
-    public bool IsEmpty() => _heap.IsEmpty();
+    public bool IsEmpty() => _heap.IsEmpty;
 
     public void Enqueue(T item) {
         _heap.Add(item);
